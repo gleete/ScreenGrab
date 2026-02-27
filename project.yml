@@ -1,0 +1,109 @@
+name: ScreenGrab
+
+options:
+  deploymentTarget:
+    macOS: "13.0"
+  xcodeVersion: "15"
+  generateEmptyDirectories: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "13.0"
+    ENABLE_HARDENED_RUNTIME: YES
+    # Ad-hoc signature for local development — no paid developer account needed.
+    # Change to your Apple Developer team ID for distribution.
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    PRODUCT_BUNDLE_IDENTIFIER: com.screengrab.app
+    PRODUCT_NAME: ScreenGrab
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Optimisation
+    SWIFT_OPTIMIZATION_LEVEL: "-O"
+    GCC_OPTIMIZATION_LEVEL: s
+    # Architecture
+    ARCHS: "$(ARCHS_STANDARD)"  # arm64 + x86_64 (Universal Binary)
+    ONLY_ACTIVE_ARCH: NO
+
+targets:
+  ScreenGrab:
+    type: application
+    platform: macOS
+    deploymentTarget: "13.0"
+
+    sources:
+      - path: Sources/ScreenGrab
+        excludes:
+          - "**/.DS_Store"
+
+    info:
+      path: Info.plist
+      properties:
+        # Run as a menu-bar-only app — no Dock icon, no main window
+        LSUIElement: YES
+        NSHighResolutionCapable: YES
+        # Privacy usage descriptions shown in System Settings
+        NSScreenCaptureUsageDescription: "ScreenGrab needs screen recording access to capture your screen."
+        NSAccessibilityUsageDescription: "ScreenGrab uses accessibility to register global hotkeys (⌘⇧R) so you can start and stop recordings from any app."
+        NSMicrophoneUsageDescription: "ScreenGrab can record system audio and microphone input alongside your screen."
+        LSArchitecturePriority:
+          - arm64
+          - x86_64
+
+    entitlements:
+      path: ScreenGrab.entitlements
+      properties:
+        # Non-sandboxed so ScreenCaptureKit can access any display and we can
+        # write recordings to ~/Movies without extra entitlement juggling.
+        # For App Store builds, flip this to true and add the files entitlements.
+        com.apple.security.app-sandbox: false
+        com.apple.security.files.user-selected.read-write: true
+
+    settings:
+      base:
+        INFOPLIST_FILE: Info.plist
+        CODE_SIGN_ENTITLEMENTS: ScreenGrab.entitlements
+        # ScreenCaptureKit, AVFoundation, VideoToolbox — all in the SDK;
+        # no extra frameworks need explicit linking.
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
+        # Silence the auto-plist generation to avoid conflicts
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        Debug:
+          SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+          ONLY_ACTIVE_ARCH: YES
+          DEBUG_INFORMATION_FORMAT: dwarf
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
+          DEBUG_INFORMATION_FORMAT: "dwarf-with-dsym"
+
+    # ScreenCaptureKit is available system-wide on macOS 12.3+;
+    # no explicit framework linking required — the Swift compiler finds it via
+    # import ScreenCaptureKit.
+
+# ── Scheme configuration ─────────────────────────────────────────────────────
+schemes:
+  ScreenGrab:
+    build:
+      targets:
+        ScreenGrab: all
+    run:
+      config: Debug
+      # Suppress Apple-internal os_activity / Fig framework telemetry spam in the
+      # Xcode console. These messages ("Message send exceeds rate-limit threshold",
+      # "(Fig) signalled err=0", "AddInstanceForFactory") come from ScreenCaptureKit's
+      # internal diagnostic reporter hitting its own 32 Hz logging rate limit at
+      # 60 fps capture. They are harmless and do not appear outside Xcode.
+      environmentVariables:
+        OS_ACTIVITY_MODE: disable
+    test:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
