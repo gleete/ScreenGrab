@@ -39,6 +39,19 @@ cd screengrab
 
 Grant **Screen Recording** permission when macOS prompts you, then click the menu-bar icon to start recording.
 
+## Usage
+
+Click the ScreenGrab icon in the menu bar to open the menu:
+
+![ScreenGrab menu](img/menu.png)
+
+| Item | Description |
+|------|-------------|
+| **ScreenGrab** (header) | Shows the active video preset at a glance (e.g. *High Quality*) |
+| **Start Recording** `⌃⌥⌘R` | Begins a new recording using your current settings. The label switches to **Stop Recording** while a capture is in progress. The same hotkey works system-wide from any app. |
+| **Settings…** | Opens the Settings panel (see below) |
+| **Quit ScreenGrab** `⌘Q` | Exits the app |
+
 ## Build script
 
 ```
@@ -62,19 +75,42 @@ Grant **Screen Recording** permission when macOS prompts you, then click the men
 
 ## Settings
 
+Click **Settings…** in the menu to open the panel:
+
+![ScreenGrab settings](img/settings.png)
+
+### Video
+
+#### Preset
+| Preset | Codec | Resolution | Use case |
+|--------|-------|------------|----------|
+| Social Media | H.264 | 1080p | Uploads to X, YouTube, Instagram (~60 MB / 2 min) |
+| High Quality | HEVC | Native (up to 4K) | Local archiving, editing |
+| Near Lossless | HEVC | Native (up to 4K) | Reference recordings — visually lossless |
+
+#### Frame rate
+Choose **30 fps** or **60 fps**. 60 fps is recommended for fast motion; 30 fps produces smaller files.
+
+#### Show cursor in recording
+Toggle whether the mouse pointer appears in the output video.
+
+### Audio
+
+**Capture system audio** — when on, all system audio (apps, notifications, etc.) is mixed into the recording as AAC 48 kHz stereo.
+
 ### Capture Target
+
 | Mode | What it records |
 |------|----------------|
 | Display | The entire selected display |
 | Window | A single window (follows it if moved or resized) |
 | Application | All windows belonging to a chosen app |
 
-### Video Presets
-| Preset | Codec | Resolution | Use case |
-|--------|-------|------------|----------|
-| Social Media | H.264 | 1080p | Uploads to X, YouTube, Instagram |
-| High Quality | HEVC | Native | Local archiving, editing |
-| Near Lossless | HEVC | Native | Reference recordings |
+Use the **Application** picker to select which app to record when in Application mode.
+
+### Save recordings to
+
+Choose the folder where finished MP4 files are written. Defaults to `~/Movies/ScreenGrab/`.
 
 ## Permissions
 
